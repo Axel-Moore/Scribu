@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="retro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scribu · Transcript editor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l5-1L20 8l-4-4L5 15Z"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 4.5a1 1 0 0 0-1.5.9v13.2a1 1 0 0 0 1.5.9l11-6.6a1 1 0 0 0 0-1.8Z"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path stroke-width="3" d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 3 7m-3-7V5m0 6h6"/></symbol>
+    <symbol id="icon-forward" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-3 7m3-7V5m0 6h-6"/></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C5.373 0 0 5.373 0 12c0 5.302 3.438 9.8 8.205 11.385.6.112.82-.26.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.386-1.333-1.755-1.333-1.755-1.09-.745.083-.729.083-.729 1.205.085 1.838 1.237 1.838 1.237 1.07 1.834 2.809 1.304 3.495.997.108-.775.418-1.305.762-1.605-2.665-.3-5.466-1.334-5.466-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.118-3.176 0 0 1.008-.322 3.302 1.23A11.51 11.51 0 0 1 12 5.8c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.656 1.652.244 2.873.12 3.176.77.84 1.234 1.911 1.234 3.221 0 4.609-2.804 5.628-5.475 5.921.43.372.814 1.102.814 2.222 0 1.606-.014 2.902-.014 3.293 0 .32.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.627-5.373-12-12-12Z"/></symbol>
+  </svg>
+  <aside class="sidebar" aria-label="Sesiones" data-i18n-aria="sessions">
+    <div class="brand"><svg class="icon brand-mark" aria-hidden="true"><use href="#icon-wave"/></svg><strong>Scribu</strong></div>
+    <div class="sidebar-actions">
+      <button class="primary" id="new-run" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg><span data-i18n="newRun">Nueva transcripción</span></button>
+      <button id="record-btn" type="button" aria-haspopup="dialog"><span class="record-dot" aria-hidden="true"></span><span id="record-btn-label" data-i18n="record">Grabar</span></button>
+      <button class="file-zone sidebar-drop" id="sidebar-drop" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg><span data-i18n="sidebarDrop">Arrastra un audio o vídeo aquí</span></button>
+    </div>
+    <h2 class="eyebrow" data-i18n="sessions">Sesiones</h2>
+    <nav id="runs" aria-label="Sesiones" data-i18n-aria="sessions"></nav>
+    <div class="sidebar-footer">
+      <a id="github-link" class="github-button" href="https://github.com/Axel-Moore/Scribu" target="_blank" rel="noopener noreferrer" title="Abrir repositorio en GitHub" data-i18n-title="openGithub"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg><span>GitHub</span></a>
+      <button id="ui-lang" class="language-button" type="button" aria-label="Cambiar a inglés" title="Cambiar a inglés" data-i18n-aria="switchLanguage" data-i18n-title="switchLanguage"><span lang="es">ES</span> / <span lang="en">EN</span></button>
+    </div>
+  </aside>
+  <main>
+    <header id="session" hidden>
+      <div class="session-heading">
+        <div class="session-title"><h1 id="source-name"></h1><p id="stats"></p></div>
+        <div class="header-tools">
+          <div class="download-actions">
+            <button id="copy-text" class="subtle" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg><span data-i18n="copy">Copiar</span></button>
+            <details class="export-menu" id="export-menu">
+              <summary class="subtle"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg><span data-i18n="export">Exportar</span><span aria-hidden="true">▾</span></summary>
+              <nav id="downloads" class="export-dropdown" aria-label="Descargas" data-i18n-aria="downloads"></nav>
+            </details>
+          </div>
+          <div class="search-tools" role="search" aria-label="Buscar en la transcripción" data-i18n-aria="searchTranscript">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
+            <input id="search-input" type="search" placeholder="Buscar texto…" aria-label="Buscar texto" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchText" aria-keyshortcuts="Control+F Meta+F">
+            <kbd id="search-shortcut">Ctrl+F</kbd>
+            <div class="search-navigation" id="search-navigation" hidden>
+              <output id="search-count" for="search-input" aria-live="polite"></output>
+              <button id="search-prev" type="button" aria-label="Coincidencia anterior" title="Coincidencia anterior" data-i18n-aria="previousMatch" data-i18n-title="previousMatch" disabled><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></button>
+              <button id="search-next" type="button" aria-label="Coincidencia siguiente" title="Coincidencia siguiente" data-i18n-aria="nextMatch" data-i18n-title="nextMatch" disabled><svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="update-banner" type="button" aria-haspopup="dialog" aria-controls="update-dialog" hidden></button>
+      <div class="session-tools">
+        <form id="rename"><div id="speakers"></div></form>
+        <div id="filters" aria-label="Filtrar intervenciones" data-i18n-aria="filterSegments"></div>
+        <div class="export-options">
+          <label><input id="include-timestamps" type="checkbox" checked> <span data-i18n="timestamps">Timestamps</span></label>
+          <label><input id="include-review" type="checkbox" checked> <span data-i18n="review">Revisar</span></label>
+        </div>
+      </div>
+    </header>
+    <div class="status-bar" id="status-bar" hidden>
+      <span id="status" role="status"></span>
+      <button id="retry-save" class="subtle" type="button" data-i18n="retry" hidden>Reintentar</button>
+    </div>
+    <section id="empty-view" class="file-zone empty-view" aria-labelledby="empty-title" hidden>
+      <h1 id="empty-title" data-i18n="emptyTitle">Transcribe tu primer audio</h1>
+      <p data-i18n="emptyHint">Arrastra aquí un archivo de audio o vídeo para empezar.</p>
+      <button id="choose-file" class="primary" type="button" data-i18n="chooseFile">Elegir archivo</button>
+    </section>
+    <section id="transcript" tabindex="0" aria-label="Transcripción" data-i18n-aria="transcript">
+      <p class="empty" data-i18n="loadingRuns">Cargando ejecuciones…</p>
+    </section>
+  </main>
+  <footer class="player" aria-label="Reproductor" data-i18n-aria="player">
+    <audio id="audio" preload="metadata"></audio>
+    <div class="transport">
+      <button id="back" type="button" title="Retroceder cinco segundos (←)" aria-label="Retroceder cinco segundos" data-i18n-title="backTitle" data-i18n-aria="back"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg><span>−5 s</span></button>
+      <button id="play" class="primary" type="button" title="Reproducir o pausar (Espacio)" aria-label="Reproducir" data-i18n-title="playTitle"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
+      <button id="forward" type="button" title="Avanzar cinco segundos (→)" aria-label="Avanzar cinco segundos" data-i18n-title="forwardTitle" data-i18n-aria="forward"><svg class="icon" aria-hidden="true"><use href="#icon-forward"/></svg><span>+5 s</span></button>
+      <output id="time" for="progress" aria-live="off">00:00.0 / 00:00.0</output>
+    </div>
+    <div class="timeline">
+      <canvas id="waveform" aria-hidden="true"></canvas>
+      <input id="progress" class="sr-only" type="range" min="0" max="0" value="0" step="0.001" aria-label="Posición de reproducción" data-i18n-aria="playbackPosition">
+    </div>
+    <div class="player-options">
+      <select id="speed" title="Velocidad" aria-label="Velocidad de reproducción" data-i18n-title="speed" data-i18n-aria="playbackSpeed">
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <label class="scroll-toggle"><input id="auto-scroll" type="checkbox" checked> <span data-i18n="autoScroll">Auto-scroll</span></label>
+      <label class="volume"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg><input id="volume" type="range" min="0" max="1" value="1" step="0.05" aria-label="Volumen" data-i18n-aria="volume"></label>
+    </div>
+  </footer>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-warning">
+    <h2 id="delete-title" data-i18n="deleteSession">Eliminar sesión</h2>
+    <p id="delete-warning"></p>
+    <form method="dialog" class="delete-actions">
+      <button id="cancel-delete" type="submit" class="subtle" data-i18n="cancel" autofocus>Cancelar</button>
+      <button id="confirm-delete" type="button" class="primary" data-i18n="deletePermanently">Eliminar definitivamente</button>
+    </form>
+  </dialog>
+  <dialog id="update-dialog" aria-labelledby="update-title" aria-describedby="update-message">
+    <div class="dialog-heading">
+      <h2 id="update-title" data-i18n="updateTitle">Nueva actualización disponible</h2>
+      <form method="dialog"><button class="subtle" type="submit" aria-label="Cerrar" data-i18n-aria="close"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+    </div>
+    <p id="update-message"></p>
+    <form method="dialog" class="delete-actions">
+      <button type="submit" class="subtle" data-i18n="updateLater" autofocus>Más tarde</button>
+      <button id="open-release" type="button" class="primary" data-i18n="updateOnGithub">Actualizar en GitHub</button>
+    </form>
+  </dialog>
+  <dialog id="new-dialog" aria-labelledby="job-title">
+    <div class="dialog-heading">
+      <div><p class="eyebrow" data-i18n="localProcessing">Procesamiento local</p><h2 id="job-title" data-i18n="newRun">Nueva transcripción</h2></div>
+      <form method="dialog"><button class="subtle" type="submit" aria-label="Cerrar" data-i18n-aria="close"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+    </div>
+    <form id="job-form">
+      <input type="file" id="file" accept="audio/*,video/*,.aac,.aif,.aiff,.avi,.flac,.m4a,.m4b,.m4v,.mkv,.mov,.mp3,.mp4,.mpeg,.ogg,.opus,.wav,.webm,.wma,.wmv" hidden>
+      <button id="dropzone" class="file-zone" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg>
+        <strong id="file-name" data-i18n="chooseMedia">Elegir audio o vídeo</strong>
+        <small id="file-hint" data-i18n="fileHint">Haz clic o arrastra un archivo</small>
+      </button>
+      <div class="job-options">
+        <label><span data-i18n="language">Idioma</span> <select name="language" id="job-language">
+          <option value="es" selected data-i18n="langEs">Español</option>
+          <option value="auto" data-i18n="detectLanguage">Detectar automáticamente</option>
+          <option value="en" data-i18n="langEn">Inglés</option>
+          <option value="fr" data-i18n="langFr">Francés</option>
+          <option value="de" data-i18n="langDe">Alemán</option>
+          <option value="it" data-i18n="langIt">Italiano</option>
+          <option value="pt" data-i18n="langPt">Portugués</option>
+          <option value="nl" data-i18n="langNl">Neerlandés</option>
+          <option value="pl" data-i18n="langPl">Polaco</option>
+          <option value="el" data-i18n="langEl">Griego</option>
+          <option value="ar" data-i18n="langAr">Árabe</option>
+          <option value="zh" data-i18n="langZh">Chino</option>
+          <option value="ja" data-i18n="langJa">Japonés</option>
+          <option value="ko" data-i18n="langKo">Coreano</option>
+          <option value="vi" data-i18n="langVi">Vietnamita</option>
+        </select></label>
+        <label><span data-i18n="speakers">Oradores</span> <select name="speakers" id="job-speakers">
+          <option value="0" data-i18n="automatic">Automático</option><option value="none" data-i18n="noDiarization">Sin diarización</option>
+          <option>1</option><option>2</option><option>3</option>
+          <option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+        </select></label>
+        <label><span data-i18n="model">Modelo</span> <select name="model">
+          <option value="q8" selected data-i18n="modelQ8">Recomendado (Cohere 2 Q8 · 2,2 GB)</option>
+          <option value="bf16" data-i18n="modelBF16">Máxima precisión (Cohere 2 BF16 · 4,0 GB)</option>
+          <option value="nano" data-i18n="modelNano">Ligero (Cohere 2 Nano · 0,5 GB)</option>
+        </select></label>
+      </div>
+      <details class="advanced-options">
+        <summary data-i18n="advanced">Opciones avanzadas</summary>
+        <div class="advanced-fields">
+          <label><span data-i18n="sessionName">Nombre de sesión (opcional)</span> <input name="title" placeholder="Ej. Entrevista Kojima" data-i18n-placeholder="sessionExample"></label>
+          <div class="trim-fields">
+            <label><span data-i18n="trimStart">Inicio (hh:mm:ss)</span> <input name="start" placeholder="00:00:00" aria-describedby="trim-hint"></label>
+            <label><span data-i18n="trimEnd">Fin (hh:mm:ss)</span> <input name="end" placeholder="00:00:00" aria-describedby="trim-hint"></label>
+          </div>
+          <small id="trim-hint" data-i18n="trimHint">Vacíos = audio completo. También se admite mm:ss o segundos.</small>
+          <label><span><input id="keep-disfluencies" type="checkbox" checked> <span data-i18n="keepDisfluencies">Conservar muletillas / disfluencias</span></span></label>
+          <label><span><input id="enhance-audio" type="checkbox"> <span data-i18n="enhanceAudio">Mejorar audio (micro ruidoso)</span></span></label>
+          <label><span data-i18n="diarizer">Motor de diarización</span> <select name="diarizer" id="job-diarizer">
+            <option value="nemotron" selected data-i18n="diarizerNemotron">Nemotron 3 (recomendado · 0,1 GB)</option>
+            <option value="pyannote_exclusive" data-i18n="diarizerExclusive">pyannote 4 community-1 (exclusivo)</option>
+            <option value="pyannote_standard" data-i18n="diarizerStandard">pyannote 4 community-1 (estándar · con solapamientos)</option>
+            <option value="diarizen" data-i18n="diarizerDiariZen">DiariZen Large V2 (no comercial · opcional)</option>
+          </select></label>
+          <div class="trim-fields">
+            <label><span data-i18n="minSpeaker">Mínimo por voz (s)</span> <input id="min-speaker-sec" name="min_speaker_sec" type="number" min="0" step="0.1" value="2" required></label>
+            <label><span data-i18n="device">Dispositivo</span> <select name="device">
+              <option value="auto" selected data-i18n="autoDevice">Automático (GPU si hay)</option>
+              <option value="gpu">GPU (Vulkan)</option>
+              <option value="cpu">CPU</option>
+            </select></label>
+          </div>
+        </div>
+      </details>
+      <button class="primary" id="start-job" type="submit" data-i18n="transcribe">Transcribir</button>
+    </form>
+    <p id="job-status" role="status" hidden></p>
+    <progress id="job-progress" max="1" aria-labelledby="job-status" hidden></progress>
+    <details id="job-log-details" hidden>
+      <summary data-i18n="showLog">Ver registro técnico</summary>
+      <pre id="job-log" tabindex="0" aria-label="Registro de la transcripción" data-i18n-aria="jobLog"></pre>
+    </details>
+    <button id="open-result" class="primary" type="button" data-i18n="openResult" hidden>Ver transcripción</button>
+  </dialog>
+  <dialog id="record-dialog" aria-labelledby="record-title">
+    <div class="dialog-heading">
+      <div><p class="eyebrow" data-i18n="localProcessing">Procesamiento local</p><h2 id="record-title" data-i18n="recordTitle">Grabar audio</h2></div>
+      <form method="dialog"><button class="subtle" type="submit" aria-label="Cerrar" data-i18n-aria="close"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+    </div>
+    <form id="record-form">
+      <label><span data-i18n="recordSource">Fuente de audio</span>
+        <select id="record-mode">
+          <option value="system" data-i18n="recordSystem">Audio de Windows (PC)</option>
+          <option value="both" data-i18n="recordBoth">Audio de Windows + Micrófono</option>
+          <option value="mic" data-i18n="recordMic">Solo micrófono</option>
+        </select>
+      </label>
+      <label id="record-loopback-row" hidden><span data-i18n="recordOutput">Salida de Windows</span><select id="record-loopback"></select></label>
+      <label id="record-mic-row" hidden><span data-i18n="recordInput">Micrófono</span><select id="record-mic"></select></label>
+      <output id="record-clock" role="timer" aria-label="Tiempo de grabación" data-i18n-aria="recordElapsed">00:00.0</output>
+      <div id="record-meter" role="meter" aria-label="Nivel de audio" data-i18n-aria="recordLevel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="record-level"></div></div>
+      <p id="record-error" role="alert" hidden></p>
+      <button class="primary" id="record-action" type="submit" data-i18n="recordStart" disabled>Iniciar grabación</button>
+    </form>
+  </dialog>
+  <div id="drop-overlay" aria-hidden="true" hidden>
+    <strong data-i18n="dropOverlay">Suelta el audio o vídeo para transcribir</strong>
+  </div>
+</body>
+</html>

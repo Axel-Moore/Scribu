@@ -1,0 +1,61 @@
+# Entornos Python y cachés
+.venv/
+venv/
+.envs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Pesos de modelos y cachés ML
+data/
+models/
+checkpoints/
+.cache/
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.onnx
+*.safetensors
+
+# Audios, vídeos y salidas de prueba
+samples/
+input/
+output/
+transcripts/
+resultados/
+*.wav
+*.mp3
+*.m4a
+*.wma
+*.aac
+*.flac
+*.ogg
+*.opus
+*.mp4
+*.mkv
+*.webm
+
+# Build / temporales / SO
+bin/
+vendor/
+zips/
+build/
+dist/
+!/desktop/dist/
+/desktop/dist/*
+!/desktop/dist/index.html
+/desktop/src-tauri/gen/
+/desktop/src-tauri/target/
+Scribu.exe
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scribu</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #192327;
+      color: #f0eadc;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+
+    .panel {
+      box-sizing: border-box;
+      width: min(680px, calc(100vw - 48px));
+      padding: 18px;
+      background: linear-gradient(180deg, #4b6268, #34474d);
+      border: 1px solid #172125;
+      border-radius: 12px;
+      box-shadow: inset 0 1px #ffffff26, 0 12px 30px #0005;
+    }
+
+    .screen {
+      padding: 24px;
+      background: #131c1f;
+      border: 4px solid #223035;
+      border-radius: 8px;
+    }
+
+    .panel.compact {
+      width: auto;
+      text-align: center;
+      animation: reveal 0s 150ms both;
+    }
+
+    @keyframes reveal {
+      from { visibility: hidden; }
+      to { visibility: visible; }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .subtitle {
+      margin: 6px 0 24px;
+      color: #bdc8c4;
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: Consolas, monospace;
+    }
+
+    progress {
+      display: block;
+      width: 100%;
+      height: 12px;
+      margin: 8px 0 20px;
+      appearance: none;
+      accent-color: #ec8242;
+    }
+
+    progress::-webkit-progress-bar {
+      background: #223035;
+      border-radius: 3px;
+    }
+
+    progress::-webkit-progress-value {
+      background: #ec8242;
+      border-radius: 3px;
+    }
+
+    summary, button {
+      cursor: pointer;
+    }
+
+    pre {
+      box-sizing: border-box;
+      max-height: 12rem;
+      overflow: auto;
+      margin: 8px 0 0;
+      padding: 10px;
+      background: #0e1618;
+      color: #bdc8c4;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: .875rem/1.5 Consolas, monospace;
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 8px 16px;
+      border: 1px solid #b95432;
+      border-radius: 6px;
+      background: #ec8242;
+      color: #131c1f;
+      font: inherit;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main id="panel" class="panel compact">
+    <div class="screen">
+      <div id="splash" role="status">Iniciando Scribu…</div>
+      <section id="setup" aria-labelledby="title" hidden>
+        <h1 id="title"></h1>
+        <p id="subtitle" class="subtitle"></p>
+        <div class="status">
+          <span id="stage" role="status"></span>
+          <span id="percent" aria-hidden="true"></span>
+        </div>
+        <progress id="progress" max="100" value="0" aria-labelledby="title"></progress>
+        <details id="details">
+          <summary id="technical-log"></summary>
+          <pre id="log" tabindex="0"></pre>
+        </details>
+        <button id="retry" type="button" hidden></button>
+      </section>
+    </div>
+  </main>
+  <script>
+    const spanish = navigator.language.toLowerCase().split("-")[0] === "es";
+    document.documentElement.lang = spanish ? "es" : "en";
+    const text = spanish ? {
+      splash: "Iniciando Scribu…",
+      title: "Scribu · Preparación inicial",
+      subtitle: "Instalando el motor local dentro de esta carpeta. Solo ocurre una vez.",
+      log: "Ver registro técnico",
+      retry: "Reintentar",
+      gpu: "Detectando la GPU…",
+      python: "Preparando Python 3.11…",
+      torch: "Instalando PyTorch y torchaudio…",
+      deps: "Instalando las dependencias de Scribu…",
+      cleanup: "Limpiando la caché de instalación…",
+      starting: "Iniciando Scribu…",
+      error: "No se pudo completar la preparación."
+    } : {
+      splash: "Starting Scribu…",
+      title: "Scribu · First-time setup",
+      subtitle: "Installing the local engine inside this folder. This only happens once.",
+      log: "Show technical log",
+      retry: "Retry",
+      gpu: "Detecting the GPU…",
+      python: "Setting up Python 3.11…",
+      torch: "Installing PyTorch and torchaudio…",
+      deps: "Installing Scribu dependencies…",
+      cleanup: "Clearing the installation cache…",
+      starting: "Starting Scribu…",
+      error: "Setup could not be completed."
+    };
+
+    const panel = document.getElementById("panel");
+    const splash = document.getElementById("splash");
+    const setup = document.getElementById("setup");
+    const stage = document.getElementById("stage");
+    const percent = document.getElementById("percent");
+    const progress = document.getElementById("progress");
+    const details = document.getElementById("details");
+    const log = document.getElementById("log");
+    const retry = document.getElementById("retry");
+    splash.textContent = text.splash;
+    document.getElementById("title").textContent = text.title;
+    document.getElementById("subtitle").textContent = text.subtitle;
+    document.getElementById("technical-log").textContent = text.log;
+    retry.textContent = text.retry;
+
+    let activeStage = "splash";
+    let logLines = 0;
+    let retrying = false;
+    let statusPending = false;
+
+    function updateLog(update) {
+      const atEnd = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
+      update();
+      if (atEnd) log.scrollTop = log.scrollHeight;
+    }
+
+    window.appendSetupLog = (lineNumber, line) => {
+      if (lineNumber !== logLines + 1) return;
+      updateLog(() => log.append(`${line}\n`));
+      logLines = lineNumber;
+    };
+
+    function render(state) {
+      if (state.stage === "splash") return;
+      if (setup.hidden) {
+        panel.classList.remove("compact");
+        splash.hidden = true;
+        setup.hidden = false;
+      }
+      if (state.stage !== activeStage) stage.textContent = text[state.stage];
+      if (progress.value !== state.percent) {
+        progress.value = state.percent;
+        percent.textContent = `${state.percent}%`;
+      }
+      if (state.logLines > logLines) {
+        updateLog(() => { log.textContent = state.log; });
+        logLines = state.logLines;
+      }
+      if (state.isError && activeStage !== "error") {
+        details.open = true;
+        log.scrollTop = log.scrollHeight;
+      }
+      retry.hidden = !state.isError;
+      activeStage = state.stage;
+    }
+
+    const tauri = window.__TAURI_INTERNALS__;
+    if (tauri) {
+      async function refresh() {
+        if (statusPending || retrying) return;
+        statusPending = true;
+        try {
+          const state = JSON.parse(await tauri.invoke("setup_status"));
+          if (!retrying) render(state);
+        } catch {
+          // La primera consulta puede coincidir con la carga del puente IPC.
+        } finally {
+          statusPending = false;
+        }
+      }
+
+      retry.addEventListener("click", async () => {
+        retrying = true;
+        retry.disabled = true;
+        try {
+          render(JSON.parse(await tauri.invoke("retry_setup")));
+        } catch {
+          // El sondeo sincronizará la pantalla al recuperar la conexión.
+        } finally {
+          retry.disabled = false;
+          retrying = false;
+        }
+      });
+
+      refresh();
+      setInterval(refresh, 250);
+    }
+  </script>
+</body>
+</html>

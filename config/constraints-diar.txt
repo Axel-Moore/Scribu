@@ -1,0 +1,15 @@
+# Mantener la pila CUDA de DiariZen y el ABI de NumPy 1.x.
+torch==2.1.1+cu121
+torchvision==0.16.1+cu121
+torchaudio==2.1.1+cu121
+numpy==1.26.4
+setuptools<81
+accelerate==1.6.0
+
+# Compatibilidad con Torch 2.1, torchaudio 2.1 y el fork de pyannote-audio.
+lightning==2.4.0
+pytorch-lightning==2.4.0
+torchmetrics==1.6.3
+speechbrain==1.0.3
+# El fork todavía usa el argumento use_auth_token.
+huggingface-hub<1
